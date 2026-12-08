@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipment Management — SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  
+  
+  <div class="main-container" style="max-width: 1000px; margin: 2.5rem auto; padding: 0 1.5rem;">
+    <h1 style="color: var(--navy); font-size: 2.2rem; font-weight: 700; margin-bottom: 0.3rem;">Shipment management</h1>
+    <p style="color: var(--muted); font-size: 1.05rem; margin-bottom: 2rem;">
+      Signed in as 
+      <strong style="color: var(--navy);" th:text="${officer.name}">Ken Wong</strong>
+      (<strong th:text="${officer.role}">staff</strong>). 
+      Update parcel status for customers to see on the track page.
+    </p>
+
+    <div class="card" style="padding: 2rem; border-radius: 8px;">
+      
+      
+      
+      <form th:action="@{/staff}" method="get" id="filterForm">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.75rem;">
+          
+          
+          
+          <div>
+            <label for="keyword" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--navy);">Search tracking / name</label>
+            <input type="text" id="keyword" name="keyword" th:value="${keyword}" placeholder="LMS... or sender/receiver name" 
+                   onkeydown="if(event.key === 'Enter') this.form.submit();"
+                   style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--line); border-radius: 6px; font: inherit;">
+          </div>
+
+          
+          
+          <div>
+            <label for="status" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--navy);">Status</label>
+            <select id="status" name="status" onchange="this.form.submit()" 
+                    style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; background-color: #fff; cursor: pointer;">
+              <option value="All" th:selected="${selectedStatus == 'All' || selectedStatus == null}">All</option>
+              <option value="Created" th:selected="${selectedStatus == 'Created'}">Created</option>
+              <option value="Picked up" th:selected="${selectedStatus == 'Picked up'}">Picked up</option>
+              <option value="In transit" th:selected="${selectedStatus == 'In transit'}">In transit</option>
+              <option value="Out for delivery" th:selected="${selectedStatus == 'Out for delivery'}">Out for delivery</option>
+              <option value="Delivered" th:selected="${selectedStatus == 'Delivered'}">Delivered</option>
+              <option value="Cancelled" th:selected="${selectedStatus == 'Cancelled'}">Cancelled</option>
+            </select>
+          </div>
+
+        </div>
+      </form>
+
+      
+      
+      <table>
+        <thead>
+          <tr>
+            <th>TRACKING</th>
+            <th>STATUS</th>
+            <th>SENDER</th>
+            <th>RECEIVER</th>
+            <th>UPDATED</th>
+            <th style="text-align: right;">ACTION</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${shipments != null and !shipments.empty}" th:each="order : ${shipments}">
+            
+            
+            <td style="font-weight: 500;">
+              <span th:text="${order.trackingId}">LMS202611030002</span>
+            </td>
+
+            
+            
+            <td>
+              <span class="status-badge"
+                    th:with="st=${order.status != null ? order.status.current_status : ''}"
+                    th:attr="data-status=${st}"
+                    th:classappend="${st != null and !#strings.isEmpty(st) ? ' status-' + #strings.replace(#strings.toLowerCase(st), ' ', '-') : ''}"
+                    th:text="${st}">Created</span>
+            </td>
+
+            
+            
+            <td th:text="${order.sender != null ? order.sender.name : ''}">Samuel</td>
+
+            
+            
+            <td th:text="${order.recipient != null ? order.recipient.name : ''}">Sam</td>
+
+            
+            
+            <td th:text="${order.latestUpdateString}">2026/11/03 13:35:12</td>
+
+            
+            
+            <td style="text-align: right;">
+              <a th:href="@{/staff/detail/{id}(id=${order.trackingId})}" class="tracking-link" style="font-weight: 600;">Open</a>
+            </td>
+          </tr>
+
+          
+          
+          <tr th:if="${shipments == null or shipments.empty}">
+            <td colspan="6" class="empty-msg" style="padding: 3rem 0; color: var(--muted);">
+              No matching shipments found.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  
+  
+  <footer class="site-footer" style="margin-top: 4rem;">
+    <span>SwiftRoute</span>
+  </footer>
+
+  
+  
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+</body>
+</html>

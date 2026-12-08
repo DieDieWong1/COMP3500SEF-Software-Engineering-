@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Track a shipment — SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  <section class="hero" style="max-width: 800px; margin: 0 auto; display: block;">
+    <div class="track-panel" style="margin-top: 2rem;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 0.3rem;">Track a shipment</h2>
+      <p class="lede" style="font-size: 0.95rem; margin-bottom: 1.25rem;">
+        Enter details to check status. Try demo tracking number: <strong style="color: var(--navy);">LMS202609220001</strong>.
+      </p>
+      
+      <form th:action="@{/track}" method="post">
+        
+        <div style="margin-bottom: 1.25rem; margin-top: 0.5rem;">
+          <div class="pill-group" style="display: flex; gap: 0.75rem;">
+
+            <label class="pill-btn">
+              <input type="radio" name="searchMode" value="tracking" checked onclick="toggleSearchMode('tracking')">
+              <span>By Tracking Number</span>
+            </label>
+
+            <label class="pill-btn">
+              <input type="radio" name="searchMode" value="name" onclick="toggleSearchMode('name')">
+              <span>By Name & Phone</span>
+            </label>
+
+          </div>
+        </div>
+
+        <div id="trackingSearchSection">
+          <div style="margin-bottom: 0.85rem;">
+            <label for="tn" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem;">Tracking number</label>
+            <input type="text" id="tn" name="trackingId" placeholder="e.g. LMS202609220001" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <button type="submit" class="btn primary" style="width: 100%">Track package</button>
+        </div>
+
+        <div id="contactSearchSection" style="display: none;">
+          <div style="margin-bottom: 0.5rem;">
+            <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.2rem;">Name (Sender / Recipient)</label>
+            <input type="text" name="name" placeholder="e.g. Ava Ho" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <div style="margin-bottom: 0.5rem;">
+            <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.2rem;">Phone number</label>
+            <input type="text" name="phone" placeholder="e.g. 5979 5205" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+          </div>
+          <button type="submit" class="btn primary" style="width: 100%">Track package</button>
+        </div>
+
+      </form>
+
+      <div th:if="${order != null}" style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line);">
+
+        <h3 style="font-size: 1.25rem; color: var(--navy); margin-bottom: 1.25rem;" th:text="${'Shipment ' + order.trackingId}"></h3>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem; font-size: 0.95rem;">
+          <div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.2rem;">Current status</p>
+            <p style="font-weight: 700; color: var(--navy);" th:text="${order.status.current_status}"></p>
+          </div>
+          <div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.2rem;">Last update</p>
+            <p style="font-weight: 600;" th:text="${order.latestUpdateString != null ? order.latestUpdateString : '—'}"></p>
+          </div>
+          <div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.2rem; margin-top: 0.5rem;">Service</p>
+            <p style="font-weight: 600; text-transform: capitalize;" th:text="${order.packageDetails.service_type}"></p>
+          </div>
+          <div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.2rem; margin-top: 0.5rem;">Fee</p>
+            <p style="font-weight: 700; color: var(--blue);" th:text="${'HK$' + order.packageDetails.total_price}"></p>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 1.5rem; font-size: 0.95rem; background: var(--bg); padding: 1rem; border-radius: 6px;">
+          <div style="margin-bottom: 0.75rem;">
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.1rem;">From</p>
+            <p style="font-weight: 500;" th:text="${order.sender.name + ' · ' + order.sender.phone + ' · ' + order.sender.address.flat + ', ' + order.sender.address.building + ', ' + order.sender.address.street + ', ' + order.sender.address.district + ', ' + order.sender.address.region}"></p>
+          </div>
+          <div>
+            <p style="color: var(--muted); font-size: 0.85rem; margin-bottom: 0.1rem;">To</p>
+            <p style="font-weight: 500;" th:text="${order.recipient.name + ' · ' + order.recipient.phone + ' · ' + order.recipient.address.flat + ', ' + order.recipient.address.building + ', ' + order.recipient.address.street + ', ' + order.recipient.address.district + ', ' + order.recipient.address.region}"></p>
+          </div>
+        </div>
+
+        <h4 style="font-size: 1.05rem; color: var(--navy); margin-bottom: 1rem;">Status timeline</h4>
+        <div style="position: relative; padding-left: 1.5rem; border-left: 2px solid var(--line); margin-left: 0.5rem;">
+          <div th:each="ev : ${order.validEvents}" style="position: relative; margin-bottom: 1.25rem;">
+            <span style="position: absolute; left: -1.85rem; top: 0.1rem; color: var(--blue); font-size: 1.1rem; line-height: 1;">●</span>
+            <p style="font-weight: 700; color: var(--navy); font-size: 0.95rem; text-transform: capitalize;" th:text="${ev.status.replace('_', ' ')}"></p>
+            <p style="color: var(--muted); font-size: 0.9rem;" th:if="${ev.note != null && !ev.note.isEmpty()}" th:text="${ev.note}"></p>
+            <p style="color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem;" th:text="${ev.formattedCreatedAt}"></p>
+          </div>
+        </div>
+
+      </div>
+
+      <div th:if="${error != null}" style="margin-top: 1.25rem; color: #d9534f; font-size: 0.9rem;">
+        <p th:text="${error}"></p>
+      </div>
+
+    </div>
+  </section>
+  
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+  <script>
+    function toggleSearchMode(mode) {
+      const trackingSec = document.getElementById('trackingSearchSection');
+      const contactSec = document.getElementById('contactSearchSection');
+      if (mode === 'tracking') {
+        trackingSec.style.display = 'block';
+        contactSec.style.display = 'none';
+      } else {
+        trackingSec.style.display = 'none';
+        contactSec.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

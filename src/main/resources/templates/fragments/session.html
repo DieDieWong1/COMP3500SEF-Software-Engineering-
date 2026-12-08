@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+  <script th:fragment="inline" th:inline="javascript">
+    window.SR_SESSION = {
+      id:   /*[[${user != null ? user.userId : (officer != null ? officer.officerId : null)}]]*/ null,
+      name: /*[[${user != null ? user.name   : (officer != null ? officer.name   : null)}]]*/ null,
+      role: /*[[${user != null ? 'customer'  : (officer != null ? officer.role   : null)}]]*/ null
+    };
+  </script>
+</body>
+</html>

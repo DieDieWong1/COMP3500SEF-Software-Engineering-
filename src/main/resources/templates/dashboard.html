@@ -1,0 +1,78 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftRoute - My Shipments</title>
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+  
+  <div class="main-container">
+    <h1 style="color: var(--navy); font-size: 2rem; margin-bottom: 0.25rem;">My shipments</h1>
+    <p style="color: var(--muted); margin-bottom: 2rem;">
+      Hello, <span th:text="${user.name}">Alex Chan</span>. Here are your shipments.
+    </p>
+
+    <div class="card">
+      <div class="action-buttons">
+        <a th:href="@{/ship}" class="btn primary">New shipment</a>
+        <a th:href="@{/account}" class="btn secondary">Profile</a>
+        <a th:href="@{/logout}" class="btn secondary"
+           onclick="return confirm('Log out of SwiftRoute?');">Log out</a>
+      </div>
+      
+      <table>
+        <thead>
+          <tr>
+            <th>Tracking</th>
+            <th>Status</th>
+            <th>Service</th>
+            <th>Fee</th>
+            <th>Updated</th>
+            </tr>
+        </thead>
+        <tbody>
+          <tr th:if="${shipments != null and !shipments.empty}" th:each="order : ${shipments}">
+            <td>
+              <a th:href="@{/track(id=${order.trackingId})}"
+                class="tracking-link"
+                th:text="${order.trackingId}">LMS202609220001</a>
+            </td>
+            
+            <td>
+              <span class="status-badge"
+                    th:with="st=${order.status != null ? order.status.current_status : ''}"
+                    th:attr="data-status=${st}"
+                    th:classappend="${st != null and !#strings.isEmpty(st) ? ' status-' + #strings.replace(#strings.toLowerCase(st), ' ', '-') : ''}"
+                    th:text="${st}">In transit</span>
+            </td>
+            
+            <td th:text="${order.packageDetails != null ? order.packageDetails.service_type : ''}">Standard</td>
+            
+            <td th:text="${order.packageDetails != null ? 'HK$' + order.packageDetails.total_price : 'HK$0'}">HK$28</td>
+            
+            <td th:text="${order.latestUpdateString}">2026/09/22 21:00:00</td>
+          </tr>
+          
+          <tr th:if="${shipments == null or shipments.empty}">
+            <td colspan="5" class="empty-msg">No shipments found. Create your first shipment!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+</body>
+</html>

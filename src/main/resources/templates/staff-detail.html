@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipment detail — SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  
+  
+  <div class="main-container" style="max-width: 800px; margin: 2.5rem auto; padding: 0 1.5rem;">
+    
+    
+    <div style="margin-bottom: 2rem;">
+      <h1 style="color: var(--navy); font-size: 2.2rem; font-weight: 700; margin-bottom: 0.4rem; letter-spacing: -0.01em;">Shipment detail</h1>
+      <a th:href="@{/staff}" class="back-link">← Back to list</a>
+    </div>
+
+    
+    
+    <div class="card" style="padding: 2rem; border-radius: 8px; margin-bottom: 1.5rem;">
+      <h2 style="color: var(--navy); font-size: 1.3rem; margin-bottom: 1.5rem;" th:text="${order.trackingId}">LMS202611030002</h2>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.25rem;">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Current status</div>
+          <span class="status-badge"
+                th:with="st=${order.status != null ? order.status.current_status : 'Created'}"
+                th:attr="data-status=${st}"
+                th:classappend="${' status-' + #strings.replace(#strings.toLowerCase(st), ' ', '-')}"
+                th:text="${st}">Created</span>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Service / fee</div>
+          <div style="font-weight: 700; color: var(--navy);" 
+               th:text="${(order.packageDetails != null ? order.packageDetails.service_type : 'Standard') + ' · HK$' + (order.packageDetails != null ? order.packageDetails.total_price : '0')}">
+            Standard · HK$22
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Sender</div>
+          <div style="font-weight: 700; color: var(--navy);" 
+               th:text="${(order.sender != null ? order.sender.name : '') + ' · ' + (order.sender != null ? order.sender.phone : '')}">
+            Samuel · 1234 5678
+          </div>
+        </div>
+        <div>
+          <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Receiver</div>
+          <div style="font-weight: 700; color: var(--navy);" 
+               th:text="${(order.recipient != null ? order.recipient.name : '') + ' · ' + (order.recipient != null ? order.recipient.phone : '')}">
+            Sam · 1233 4457
+          </div>
+        </div>
+      </div>
+    </div>
+
+    
+    
+    <div class="card" style="padding: 2rem; border-radius: 8px; margin-bottom: 1.5rem;">
+      <h3 style="color: var(--navy); font-size: 1.2rem; margin-bottom: 1.25rem;">Update status</h3>
+      
+      <form th:action="@{/staff/update-status}" method="post">
+        <input type="hidden" name="trackingId" th:value="${order.trackingId}">
+
+        <div style="margin-bottom: 1.25rem;">
+          <label for="newStatus" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--navy);">New status</label>
+          <select id="newStatus" name="newStatus" style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; background-color: #fff;">
+            <option value="Created" th:selected="${order.status != null && order.status.current_status == 'Created'}">Created</option>
+            <option value="Picked up" th:selected="${order.status != null && order.status.current_status == 'Picked up'}">Picked up</option>
+            <option value="In transit" th:selected="${order.status != null && order.status.current_status == 'In transit'}">In transit</option>
+            <option value="Out for delivery" th:selected="${order.status != null && order.status.current_status == 'Out for delivery'}">Out for delivery</option>
+            <option value="Delivered" th:selected="${order.status != null && order.status.current_status == 'Delivered'}">Delivered</option>
+            <option value="Cancelled" th:selected="${order.status != null && order.status.current_status == 'Cancelled'}">Cancelled</option>
+          </select>
+        </div>
+
+        <div style="margin-bottom: 1.5rem;">
+          <label for="note" style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--navy);">Note</label>
+          <input type="text" id="note" name="note" placeholder="e.g. Arrived at depot" 
+                 style="width: 100%; padding: 0.65rem 0.85rem; border: 1px solid var(--line); border-radius: 6px; font: inherit;">
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <button type="submit" class="btn primary" style="padding: 0.65rem 1.25rem;">Save status</button>
+          <a th:href="@{/track(id=${order.trackingId})}" target="_blank" class="btn secondary" style="padding: 0.65rem 1.25rem; text-decoration: none;">View public track</a>
+        </div>
+      </form>
+    </div>
+
+    
+    
+    <div class="card" style="padding: 2rem; border-radius: 8px;">
+      <h3 style="color: var(--navy); font-size: 1.2rem; margin-bottom: 1.5rem;">Timeline</h3>
+      
+      <div style="position: relative; padding-left: 1.5rem; border-left: 2px solid var(--line);">
+        <div th:each="evt : ${order.event}" th:if="${evt.created_at != null && evt.created_at != ''}" style="position: relative; margin-bottom: 1.5rem;">
+          <div style="position: absolute; left: -1.95rem; top: 0.2rem; width: 10px; height: 10px; border-radius: 50%; background-color: var(--blue);"></div>
+          <div style="font-weight: 700; color: var(--navy); text-transform: capitalize;" th:text="${evt.status}">Created</div>
+          <div style="font-size: 0.9rem; color: var(--text);" th:text="${evt.note}">Order placed by customer</div>
+          <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;" th:text="${evt.created_at}">2026/11/03 13:35:12</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  
+  
+  <footer class="site-footer" style="margin-top: 4rem;">
+    <span>SwiftRoute</span>
+  </footer>
+
+  
+  
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+</body>
+</html>

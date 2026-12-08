@@ -1,0 +1,62 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account - SwiftRoute</title>
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+  
+  <div class="account-wrapper">
+    <h1 style="font-size: 1.75rem; color: var(--navy); margin-bottom: 0.25rem;">Account</h1>
+    <p style="color: var(--muted); font-size: 1rem;">Update your profile details.</p>
+    
+    <div th:if="${success}" class="alert-success">
+        Profile updated successfully!
+    </div>
+    <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+    
+    <div class="account-card">
+      <form th:action="@{/account/update}" method="post">
+        <div>
+          <label for="name">Name</label>
+          <input type="text" id="name" name="name" th:value="${user != null ? user.name : ''}" required>
+        </div>
+
+        <div>
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" th:value="${user != null ? user.email : ''}" required>
+        </div>
+
+        <div>
+          <label for="phone">Phone</label>
+          <input type="text" id="phone" name="phone" th:value="${user != null ? user.phone : ''}" required>
+        </div>
+
+        <div>
+          <label for="newPassword">New password</label>
+          <input type="password" id="newPassword" name="newPassword" placeholder="Leave blank to keep current">
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary">Save changes</button>
+          <a th:href="@{/dashboard}" class="btn secondary">Back to shipments</a>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+</body>
+</html>

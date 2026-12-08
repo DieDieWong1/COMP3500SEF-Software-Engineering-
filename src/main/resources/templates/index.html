@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  <section class="hero">
+    <div class="hero-text">
+      <p class="eyebrow">Business logistics</p>
+      <h1>Reliable shipping for everyday parcels</h1>
+      <p class="lede">
+        SwiftRoute helps you ship, track, and deliver across Hong Kong with clear status updates.
+      </p>
+      <div class="hero-actions">
+        <a class="btn primary" th:if="${officer == null}" th:href="@{/ship}">Ship now</a>
+        <a class="btn primary" th:if="${officer != null}" th:href="@{/staff}">Shipments</a>
+        <a class="btn secondary" th:if="${officer == null}" th:href="@{/rates}">Get a rate</a>
+        <a class="btn secondary" th:if="${officer != null}" th:href="@{/track}">Public track</a>
+      </div>
+    </div>
+
+    
+    
+    <form class="track-panel" th:action="@{/track}" method="post">
+      <h2>Track a shipment</h2>
+
+      
+      
+      <div style="margin-bottom: 1.25rem; margin-top: 0.5rem;">
+        <div class="pill-group" style="display: flex; gap: 0.75rem;">
+
+          
+          
+          <label class="pill-btn">
+            <input type="radio" name="searchMode" value="tracking" checked onclick="toggleSearchMode('tracking')">
+            <span>By Tracking Number</span>
+          </label>
+
+          
+          
+          <label class="pill-btn">
+            <input type="radio" name="searchMode" value="name" onclick="toggleSearchMode('name')">
+            <span>By Name & Phone</span>
+          </label>
+
+        </div>
+      </div>
+      
+      
+      
+      <div id="trackingSearchSection">
+        <label for="tn" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem;">Tracking number</label>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <div style="flex: 1; min-width: 0;">
+            <input type="text" id="tn" name="trackingId" placeholder="e.g. LMS202609220001" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+          </div>
+        </div>
+        <button type="submit" class="btn primary" style="width: 100%">Track package</button>
+      </div>
+      
+      
+      
+      <div id="contactSearchSection" style="display: none;">
+        <div style="margin-bottom: 0.5rem;">
+          <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.2rem;">Name (Sender / Recipient)</label>
+          <input type="text" name="name" placeholder="e.g. Ava Ho" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <div style="margin-bottom: 0.5rem;">
+          <label style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.2rem;">Phone number</label>
+          <input type="text" name="phone" placeholder="e.g. 5979 5205" autocomplete="off" style="width: 100%; padding: 0.5rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+        </div>
+        <button type="submit" class="btn primary" style="width: 100%">Track package</button>
+      </div>
+
+      <p class="hint" style="margin-top: 0.75rem;">No account needed to check status.</p>
+
+      
+      
+      <div th:if="${order != null}" style="margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--line); font-size: 0.9rem;">
+        <div style="background: var(--bg); padding: 0.75rem; border-radius: 4px; margin-bottom: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+            <span style="font-size: 0.85rem; color: var(--muted);">Order ID: <strong style="color: var(--navy);" th:text="${order.orderId}"></strong></span>
+            <span style="background: #eef4fb; color: var(--blue); padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: 600; font-size: 0.8rem;" th:text="${order.status.current_status}"></span>
+          </div>
+          <div style="font-size: 0.85rem; color: var(--muted);">
+            Tracking ID: <strong style="color: var(--navy);" th:text="${order.trackingId}"></strong>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.5rem;">
+          <p><strong>Sender:</strong> <span th:text="${order.sender.name + ' (' + order.sender.phone + ')'}"></span></p>
+          <p style="color: var(--muted); font-size: 0.85rem;">
+            <strong>Sender Address:</strong>
+            <span th:text="${order.sender.address.flat + ', ' + order.sender.address.building + ', ' + order.sender.address.street + ', ' + order.sender.address.district + ', ' + order.sender.address.region}"></span>
+          </p>
+        </div>
+
+        <div style="margin-bottom: 0.75rem;">
+          <p><strong>Recipient:</strong> <span th:text="${order.recipient.name + ' (' + order.recipient.phone + ')'}"></span></p>
+          <p style="color: var(--muted); font-size: 0.85rem;">
+            <strong>Recipient Address:</strong>
+            <span th:text="${order.recipient.address.flat + ', ' + order.recipient.address.building + ', ' + order.recipient.address.street + ', ' + order.recipient.address.district + ', ' + order.recipient.address.region}"></span>
+          </p>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; background: var(--bg); padding: 0.5rem 0.75rem; border-radius: 4px; font-weight: 500;">
+          <span>Package Weight: <strong th:text="${order.packageDetails.weight_kg + ' kg'}"></strong></span>
+          <span>Total Price: <strong style="color: var(--navy);" th:text="'HK$' + ${order.packageDetails.total_price}"></strong></span>
+        </div>
+      </div>
+
+      
+      
+      <div th:if="${error != null}" style="margin-top: 1.25rem; color: #d9534f; font-size: 0.9rem;">
+        <p th:text="${error}"></p>
+      </div>
+    </form>
+  </section>
+
+  <section id="services" class="services">
+    <h2>Our services</h2>
+    <div class="service-grid">
+      <article>
+        <h3>Standard</h3>
+        <p>Cost-effective delivery for regular parcels with dependable transit times.</p>
+      </article>
+      <article>
+        <h3>Express</h3>
+        <p>Faster handling when your shipment needs priority processing.</p>
+      </article>
+      <article>
+        <h3>Status trail</h3>
+        <p>Follow each step from created to delivered in a clear timeline.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="band">
+    <p>Ready to send?</p>
+    
+    
+    <a th:if="${!loggedIn}" th:href="@{/login}">Login / Sign up</a>
+    <a th:if="${user != null}" th:href="@{/dashboard}">My shipments</a>
+    
+    
+    
+    <a th:if="${officer != null}" th:href="@{/staff}">Shipments</a>
+    
+    <a th:if="${officer != null and officer.role == 'admin'}" th:href="@{/accounts}">Account</a>
+  </section>
+  
+  
+  
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+
+  
+  
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+  <script>
+    function toggleSearchMode(mode) {
+      const trackingSec = document.getElementById('trackingSearchSection');
+      const contactSec = document.getElementById('contactSearchSection');
+      if (mode === 'tracking') {
+        trackingSec.style.display = 'block';
+        contactSec.style.display = 'none';
+      } else {
+        trackingSec.style.display = 'none';
+        contactSec.style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

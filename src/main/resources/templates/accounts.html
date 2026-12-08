@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Account management — SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+  
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+  
+  
+  
+  <div class="main-container" style="max-width: 1000px; margin: 2.5rem auto; padding: 0 1.5rem;">
+    <h1 style="color: var(--navy); font-size: 2.2rem; font-weight: 700; margin-bottom: 0.3rem;">Account management</h1>
+    <p style="color: var(--muted); font-size: 1.05rem; margin-bottom: 2rem; max-width: 600px;">
+      Manage customer, staff and admin accounts. UI does not label this as Admin — access is role-based after Staff login.
+    </p>
+    
+    
+    
+    <div class="card" style="padding: 2rem; border-radius: 8px; margin-bottom: 1.5rem;">
+      <h3 style="color: var(--navy); font-size: 1.15rem; margin-bottom: 1.25rem;">Add account</h3>
+      
+      <form th:action="@{/accounts/create}" method="post">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-bottom: 1.25rem;">
+          <div>
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--navy);">Name</label>
+            <input type="text" name="name" required style="width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+          </div>
+          <div>
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--navy);">Email</label>
+            <input type="email" name="email" required style="width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+          </div>
+          <div>
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--navy);">Phone</label>
+            <input type="text" name="phone" style="width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+          </div>
+          <div>
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--navy);">Password</label>
+            <input type="password" name="password" required style="width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 1rem; align-items: flex-end;">
+          <div style="width: 280px;">
+            <label style="display: block; font-weight: 600; font-size: 0.85rem; margin-bottom: 0.4rem; color: var(--navy);">Role</label>
+            <select name="role" style="width: 100%; padding: 0.6rem; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: #fff;">
+              <option value="customer">customer</option>
+              <option value="staff">staff</option>
+              <option value="admin">admin</option>
+            </select>
+          </div>
+          <button type="submit" class="btn primary" style="padding: 0.6rem 1.5rem;">Create</button>
+        </div>
+      </form>
+    </div>
+    
+    
+    
+    <div class="card" style="padding: 2rem; border-radius: 8px;">
+      
+      
+      
+      <div style="margin-bottom: 1.5rem;">
+        <label style="display: block; font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem; color: var(--navy);">Filter by role</label>
+        <form th:action="@{/accounts}" method="get" id="roleFilterForm">
+          <select name="role" onchange="this.form.submit()" style="width: 280px; padding: 0.6rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; background: #fff;">
+            <option value="All" th:selected="${selectedRole == 'All'}">All</option>
+            <option value="customer" th:selected="${selectedRole == 'customer'}">customer</option>
+            <option value="staff" th:selected="${selectedRole == 'staff'}">staff</option>
+            <option value="admin" th:selected="${selectedRole == 'admin'}">admin</option>
+          </select>
+        </form>
+      </div>
+      
+      
+      
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; min-width: 750px; border-collapse: collapse;">
+          <thead>
+            <tr>
+              <th style="padding-bottom: 0.75rem;">NAME</th>
+              <th style="padding-bottom: 0.75rem;">EMAIL</th>
+              <th style="padding-bottom: 0.75rem;">PHONE</th>
+              <th style="padding-bottom: 0.75rem;">ROLE</th>
+              <th style="padding-bottom: 0.75rem;">PASSWORD</th>
+              <th style="padding-bottom: 0.75rem; text-align: right;">ACTION</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="acc : ${accounts}">
+              
+              
+              <form th:action="@{/accounts/update}" method="post">
+                <input type="hidden" name="id" th:value="${acc.id}">
+                
+                <td style="padding: 0.6rem 0.4rem 0.6rem 0;">
+                  <input type="text" name="name" th:value="${acc.name}" style="width: 100%; padding: 0.45rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+                </td>
+                <td style="padding: 0.6rem 0.4rem;">
+                  <input type="email" name="email" th:value="${acc.email}" style="width: 100%; padding: 0.45rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+                </td>
+                <td style="padding: 0.6rem 0.4rem;">
+                  <input type="text" name="phone" th:value="${acc.phone}" style="width: 100%; padding: 0.45rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+                </td>
+                <td style="padding: 0.6rem 0.4rem;">
+                  <select name="role" style="padding: 0.45rem; border: 1px solid var(--line); border-radius: 4px; font: inherit; background: #fff;">
+                    <option value="customer" th:selected="${acc.role == 'customer'}">customer</option>
+                    <option value="staff" th:selected="${acc.role == 'staff'}">staff</option>
+                    <option value="admin" th:selected="${acc.role == 'admin'}">admin</option>
+                  </select>
+                </td>
+                <td style="padding: 0.6rem 0.4rem;">
+                  <input type="text" name="password" th:value="${acc.password}" style="width: 100%; padding: 0.45rem; border: 1px solid var(--line); border-radius: 4px; font: inherit;">
+                </td>
+                <td style="padding: 0.6rem 0 0.6rem 0.4rem; text-align: right; white-space: nowrap;">
+                  <button type="submit" class="btn secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem; margin-right: 0.25rem;">Save</button>
+                  <button type="submit" th:formaction="@{/accounts/delete}" onclick="return confirm('Are you sure you want to delete this account?');" class="btn secondary" style="padding: 0.4rem 0.75rem; font-size: 0.85rem; color: var(--error);">Delete</button>
+                </td>
+              </form>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+  
+  
+  
+  <footer class="site-footer" style="margin-top: 4rem;">
+    <span>SwiftRoute</span>
+  </footer>
+
+  
+  
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+</body>
+</html>

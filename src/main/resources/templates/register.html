@@ -1,0 +1,65 @@
+﻿<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftRoute - Create Customer Account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+</head>
+<body>
+  
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  <div class="container">
+    <div class="card" style="max-width: 480px; width: 100%;">
+      <h2>Create customer account</h2>
+      <p class="subtitle">Registration is for customers only. Staff accounts are created by an admin later.</p>
+      
+      <div th:if="${error}" class="error-msg" th:text="${error}"></div>
+
+      <form th:action="@{/register}" method="post">
+        <div class="form-group">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" required placeholder="Enter your full name">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="Enter your email">
+        </div>
+
+        <div class="row">
+          <div class="form-group">
+            <label for="phone">Phone</label>
+            <input type="text" 
+                   id="phone" 
+                   name="phone" 
+                   required 
+                   pattern="[0-9]{4} [0-9]{4}" 
+                   title="Please enter phone number in 'xxxx xxxx' format (e.g., 9123 4567)" 
+                   placeholder="9123 4567">
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="••••••••">
+          </div>
+        </div>
+
+        <button type="submit" class="btn-register">Register</button>
+      </form>
+
+      <div class="footer-link">
+        Already have an account? <a th:href="@{/login}">Login</a>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+
+</body>
+</html>

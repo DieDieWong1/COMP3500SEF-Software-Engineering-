@@ -1,0 +1,224 @@
+﻿<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SwiftRoute — Ship now</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+  <link rel="stylesheet" th:href="@{/css/chat_style.css}">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+  
+  <div class="main-container" style="max-width: 800px; margin: 2rem auto; padding: 0 1rem;">
+    <h1 style="color: var(--navy); font-size: 2rem; margin-bottom: 0.25rem;">Create a shipment</h1>
+    <p style="color: var(--muted); margin-bottom: 1.5rem;">
+      Please enter package and address details to create a new shipment.
+    </p>
+
+    <form th:action="@{/ship/create}" method="post">
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.25rem; color: var(--navy); margin-bottom: 1rem;">Sender Information</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label for="sName" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Full Name</label>
+            <input type="text" id="sName" name="senderName" th:value="${user != null ? user.name : ''}" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="sPhone" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Phone Number</label>
+            <input type="text" id="sPhone" name="senderPhone" th:value="${user != null ? user.phone : ''}" placeholder="e.g. 9123 4567" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="sFlat" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Flat / Room / Unit / Floor</label>
+          <input type="text" id="sFlat" name="senderFlat" placeholder="e.g. Flat B, 12/F" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="sBuilding" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Building Name</label>
+          <input type="text" id="sBuilding" name="senderBuilding" placeholder="e.g. Block 1, Garden Heights" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="sStreet" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Street & Building No.</label>
+          <input type="text" id="sStreet" name="senderStreet" placeholder="e.g. 88 Nathan Road" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="sDistrict" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">District</label>
+            <input type="text" id="sDistrict" name="senderDistrict" placeholder="e.g. Tsim Sha Tsui" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="sRegion" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Region</label>
+            <select id="sRegion" name="senderRegion" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px; background: white;">
+              <option value="Kowloon">Kowloon</option>
+              <option value="Hong Kong Island">Hong Kong Island</option>
+              <option value="New Territories">New Territories</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.25rem; color: var(--navy); margin-bottom: 1rem;">Recipient Information</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label for="rName" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Full Name</label>
+            <input type="text" id="rName" name="recipientName" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="rPhone" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Phone Number</label>
+            <input type="text" id="rPhone" name="recipientPhone" placeholder="e.g. 5979 5205" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="rFlat" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Flat / Room / Unit / Floor</label>
+          <input type="text" id="rFlat" name="recipientFlat" placeholder="e.g. Room 405" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="rBuilding" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Building Name</label>
+          <input type="text" id="rBuilding" name="recipientBuilding" placeholder="e.g. Central Tower" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="margin-bottom: 0.85rem;">
+          <label for="rStreet" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Street & Building No.</label>
+          <input type="text" id="rStreet" name="recipientStreet" placeholder="e.g. 28 Queen's Road Central" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+          <div>
+            <label for="rDistrict" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">District</label>
+            <input type="text" id="rDistrict" name="recipientDistrict" placeholder="e.g. Central" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="rRegion" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Region</label>
+            <select id="rRegion" name="recipientRegion" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px; background: white;">
+              <option value="Hong Kong Island">Hong Kong Island</option>
+              <option value="Kowloon">Kowloon</option>
+              <option value="New Territories">New Territories</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <h2 style="font-size: 1.25rem; color: var(--navy); margin-bottom: 1rem;">Package & Shipping Details</h2>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+          <div>
+            <label for="weight" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Actual Weight (kg)</label>
+            <input type="number" step="0.1" min="0.1" id="weight" name="weight" value="1.0" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="serviceType" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Service Type</label>
+            <select id="serviceType" name="serviceType" style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px; background: white;">
+              <option value="standard">Standard (No extra fee)</option>
+              <option value="express">Express (+HK$ 20)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1rem;">
+          <div>
+            <label for="length" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Length (cm)</label>
+            <input type="number" min="1" id="length" name="length" placeholder="e.g. 30" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="width" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Width (cm)</label>
+            <input type="number" min="1" id="width" name="width" placeholder="e.g. 20" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+          <div>
+            <label for="height" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Height (cm)</label>
+            <input type="number" min="1" id="height" name="height" placeholder="e.g. 15" required style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+        </div>
+
+        <div id="estimatedFeeDisplay" style="display: none; margin-bottom: 1rem; padding: 0.75rem 1rem; background: #eef4fb; border-radius: 4px; font-size: 1.1rem; color: var(--navy);">
+          Estimated fee: <strong id="feeAmount" style="color: var(--blue);">HK$0</strong>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+          <label for="note" style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem;">Special Instructions / Note (Optional)</label>
+          <textarea id="note" name="note" rows="3" placeholder="Handle with care, fragile items..." style="width: 100%; padding: 0.65rem; border: 1px solid var(--line); border-radius: 4px; font-family: inherit;"></textarea>
+        </div>
+
+        <div class="form-actions" style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+          <button type="submit" class="btn primary" style="padding: 0.75rem 1.5rem;">Confirm order</button>
+          <a th:href="@{/dashboard}" class="btn secondary" style="padding: 0.75rem 1.5rem;">Cancel</a>
+        </div>
+      </div>
+
+    </form>
+  </div>
+
+  <footer class="site-footer">
+    <span>SwiftRoute</span>
+  </footer>
+  
+  <th:block th:replace="~{fragments/session :: inline}"></th:block>
+  <script th:src="@{/js/api-client.js}"></script>
+  <script th:src="@{/js/chat-widget.js}"></script>
+  <script th:src="@{/js/notify-widget.js}"></script>
+
+  <script>
+    function calculateFee() {
+      const weight = parseFloat(document.getElementById('weight').value) || 0;
+      const length = parseFloat(document.getElementById('length').value) || 0;
+      const width = parseFloat(document.getElementById('width').value) || 0;
+      const height = parseFloat(document.getElementById('height').value) || 0;
+      const serviceType = document.getElementById('serviceType').value;
+      const feeDisplay = document.getElementById('estimatedFeeDisplay');
+      const feeAmount = document.getElementById('feeAmount');
+
+      if (weight > 0 && length > 0 && width > 0 && height > 0) {
+        const volumetricWeight = (length * width * height) / 6000.0;
+        const maxWeight = Math.max(weight, volumetricWeight);
+        const billedWeight = Math.ceil(maxWeight);
+
+        let totalPrice = 0;
+        if (billedWeight <= 1) {
+          totalPrice = 22.0;
+        } else if (billedWeight <= 3) {
+          totalPrice = 28.0;
+        } else if (billedWeight <= 5) {
+          totalPrice = 34.0;
+        } else {
+          const excessWeight = billedWeight - 5.0;
+          const units = Math.ceil(excessWeight / 0.5);
+          totalPrice = 34.0 + (units * 3.0);
+        }
+
+        if (serviceType.toLowerCase() === 'express') {
+          totalPrice += 20.0;
+        }
+
+        feeAmount.textContent = 'HK$' + (Number.isInteger(totalPrice) ? totalPrice : totalPrice.toFixed(1));
+        feeDisplay.style.display = 'block';
+      } else {
+        feeDisplay.style.display = 'none';
+      }
+    }
+
+    ['weight', 'length', 'width', 'height', 'serviceType'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', calculateFee);
+        el.addEventListener('change', calculateFee);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', calculateFee);
+  </script>
+
+</body>
+</html>

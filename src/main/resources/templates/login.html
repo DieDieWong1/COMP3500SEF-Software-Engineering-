@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — SwiftRoute</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/styles.css}" href="styles.css">
+</head>
+<body>
+
+  <div th:replace="~{fragments/header :: siteHeader}"></div>
+
+  <section class="hero" style="max-width: 500px; margin: 0 auto; display: block;">
+    
+    
+    
+    <h1 style="font-size: 2rem; color: var(--navy); margin-top: 1.5rem; margin-bottom: 0.3rem;">Login</h1>
+    <p id="subHeading" style="color: var(--muted); font-size: 1rem; margin-bottom: 1.25rem;">Choose Customer</p>
+
+    <div class="track-panel">
+      <form th:action="@{/login}" method="post">
+        
+        
+        
+        <input type="hidden" name="redirect" th:value="${param.redirect}">
+
+        
+        
+        
+        
+        <div style="margin-bottom: 1.5rem;">
+          <div class="pill-group">
+            <label class="pill-btn">
+              <input type="radio" name="role" value="customer" th:checked="${role == null or role == 'customer'}" onclick="updateRoleUI('customer')">
+              <span>Customer</span>
+            </label>
+            <label class="pill-btn">
+              <input type="radio" name="role" value="staff" th:checked="${role == 'staff'}" onclick="updateRoleUI('staff')">
+              <span>Staff</span>
+            </label>
+          </div>
+        </div>
+        
+        
+        
+        <div style="margin-bottom: 1rem;">
+          <label for="email" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem;">Email</label>
+          <input type="email" id="email" name="email" placeholder="you@example.com" required autocomplete="email" style="width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+        </div>
+
+        
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label for="password" style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem;">Password</label>
+          <input type="password" id="password" name="password" required autocomplete="current-password" style="width: 100%; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 4px; box-sizing: border-box;">
+        </div>
+
+        
+        
+        <button type="submit" style="width: 100%; padding: 0.75rem; background: var(--blue); color: white; border: none; border-radius: 4px; font-weight: 600; font-size: 0.95rem; cursor: pointer;">Sign in</button>
+
+        
+        
+        <div th:if="${error != null}" style="margin-top: 1rem; color: #d9534f; font-size: 0.85rem; text-align: center;">
+          <p th:text="${error}"></p>
+        </div>
+
+        
+        
+        <div id="signupLink" style="margin-top: 1.25rem; font-size: 0.9rem; color: var(--muted);">
+          <span>New customer?</span>
+          <a th:href="@{/register}" style="color: var(--blue); font-weight: 600; text-decoration: underline; margin-left: 0.25rem;">Create an account</a>
+        </div>
+
+      </form>
+    </div>
+  </section>
+  
+  
+  
+  <footer class="site-footer" style="margin-top: 3rem;">
+    <span>SwiftRoute</span>
+  </footer>
+  
+  
+  
+  <script>
+    function updateRoleUI(role) {
+      const subHeading = document.getElementById('subHeading');
+      const signupLink = document.getElementById('signupLink');
+
+      if (role === 'customer') {
+        subHeading.textContent = 'Choose Customer';
+        signupLink.style.display = 'block';
+      } else {
+        subHeading.textContent = 'Choose Staff';
+        signupLink.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
